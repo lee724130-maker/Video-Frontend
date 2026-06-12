@@ -1,0 +1,65 @@
+<template>
+  <router-view />
+</template>
+
+<script setup lang="ts">
+import { useThemeStore } from '@/stores/theme'
+import { onMounted } from 'vue'
+
+const themeStore = useThemeStore()
+
+onMounted(() => {
+  // 初始化主题
+  themeStore.initTheme()
+})
+</script>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  height: 100%;
+  width: 100%;
+}
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* 暗色主题样式 */
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark ::-webkit-scrollbar-track {
+  background: #1f1f1f;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #4a4a4a;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #6b6b6b;
+}
+</style>
