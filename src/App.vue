@@ -1,4 +1,5 @@
 <template>
+  <!-- 根组件：路由视图挂载点，管理后台所有页面通过路由切换 -->
   <router-view />
 </template>
 
@@ -8,13 +9,14 @@ import { onMounted } from 'vue'
 
 const themeStore = useThemeStore()
 
+// 组件挂载时初始化主题（暗色/亮色模式）
 onMounted(() => {
-  // 初始化主题
   themeStore.initTheme()
 })
 </script>
 
 <style>
+/* 全局样式重置 */
 * {
   margin: 0;
   padding: 0;

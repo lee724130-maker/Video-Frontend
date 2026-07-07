@@ -97,7 +97,7 @@ import { ArrowRight } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
 import { getDashboardStats, getTaskTrend, getTaskDistribution, getRecentTasks } from '@/api/dashboard'
 
-// 统计卡片数据 - 去掉 trend 字段
+// 统计卡片数据：总用户数、今日任务、待处理任务、总消耗积分
 const statCards = ref([
   { key: 'totalUsers', title: '总用户数', value: 0, icon: 'User', bgColor: '#eef2ff', iconColor: '#3b82f6' },
   { key: 'todayTasks', title: '今日任务', value: 0, icon: 'VideoPlay', bgColor: '#fef3c7', iconColor: '#f59e0b' },
@@ -105,16 +105,18 @@ const statCards = ref([
   { key: 'totalCredits', title: '总消耗积分', value: 0, icon: 'Money', bgColor: '#dcfce7', iconColor: '#10b981' },
 ])
 
+// 趋势周期（近7天/近30天）和图表实例
 const trendPeriod = ref('week')
 const lineChartRef = ref<HTMLElement>()
 const pieChartRef = ref<HTMLElement>()
 let lineChart: echarts.ECharts | null = null
 let pieChart: echarts.ECharts | null = null
 
+// 最近任务列表
 const taskLoading = ref(false)
 const recentTasks = ref([])
 
-// 获取数据
+// 获取顶部统计卡片数据
 const fetchData = async () => {
   try {
     const stats = await getDashboardStats()
@@ -134,6 +136,7 @@ const fetchData = async () => {
   }
 }
 
+// 获取任务处理趋势数据（折线图）
 const fetchTrend = async () => {
   try {
     const res = await getTaskTrend(trendPeriod.value)
@@ -148,6 +151,7 @@ const fetchTrend = async () => {
   }
 }
 
+// 获取任务类型分布数据（饼图）
 const fetchDistribution = async () => {
   try {
     const res = await getTaskDistribution()
@@ -166,6 +170,7 @@ const fetchDistribution = async () => {
   }
 }
 
+// 获取最近处理的任务列表
 const fetchRecentTasks = async () => {
   taskLoading.value = true
   try {
@@ -206,7 +211,7 @@ const initCharts = () => {
   }
 }
 
-// 辅助方法
+// 获取任务类型的标签颜色
 const getTaskTypeTag = (type: string) => {
   const map: Record<string, string> = {
     summary: 'primary',
@@ -218,6 +223,7 @@ const getTaskTypeTag = (type: string) => {
   return map[type] || 'info'
 }
 
+// 获取任务类型的中文名称
 const getTaskTypeName = (type: string) => {
   const map: Record<string, string> = {
     summary: '视频总结',
@@ -229,6 +235,7 @@ const getTaskTypeName = (type: string) => {
   return map[type] || type
 }
 
+// 获取任务状态的标签颜色
 const getStatusTag = (status: string) => {
   const map: Record<string, string> = {
     pending: 'warning',
@@ -240,6 +247,7 @@ const getStatusTag = (status: string) => {
   return map[status] || 'info'
 }
 
+// 获取任务状态的中文名称
 const getStatusName = (status: string) => {
   const map: Record<string, string> = {
     pending: '等待中',
@@ -251,7 +259,7 @@ const getStatusName = (status: string) => {
   return map[status] || status
 }
 
-// 监听周期变化
+// 监听趋势周期切换，重新获取数据
 watch(trendPeriod, () => {
   fetchTrend()
 })

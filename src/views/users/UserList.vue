@@ -1,6 +1,6 @@
 <template>
   <div class="user-management">
-    <!-- 统计卡片 -->
+    <!-- 统计卡片：总用户数、正常用户、封禁用户、总任务数 -->
     <div class="stats-grid">
       <el-card class="stat-card" shadow="hover">
         <div class="stat-content">
@@ -51,7 +51,7 @@
       </el-card>
     </div>
 
-    <!-- 用户列表卡片 -->
+    <!-- 用户列表卡片：搜索、新增、表格展示、分页 -->
     <el-card class="user-list-card" shadow="hover">
       <template #header>
         <div class="card-header">
@@ -212,7 +212,7 @@
       </div>
     </el-card>
 
-    <!-- 调整积分对话框 -->
+    <!-- 调整积分对话框：选择用户，输入调整数量，填写备注 -->
     <el-dialog 
       v-model="adjustCreditsVisible" 
       title="调整积分" 
@@ -265,7 +265,7 @@
       </template>
     </el-dialog>
 
-    <!-- 新增用户对话框 -->
+    <!-- 新增用户对话框：填写用户名、邮箱、密码、初始积分 -->
     <el-dialog 
       v-model="addUserVisible" 
       title="新增用户" 
@@ -356,7 +356,7 @@ interface User {
   vip_expired_at?: string | null
 }
 
-// 响应式数据
+// 响应式数据：列表、分页、搜索、排序
 const loading = ref(false)
 const userList = ref<User[]>([])
 const total = ref(0)
@@ -367,7 +367,7 @@ const searchKeyword = ref('')
 const sortField = ref('')
 const sortOrder = ref('')
 
-// 计算统计数据
+// 计算统计数据：根据当前列表计算正常和封禁用户数
 const activeCount = computed(() => {
   return userList.value.filter(user => user.status === 'active').length
 })
@@ -380,7 +380,7 @@ const emptyText = computed(() => {
   return loading.value ? '加载中...' : '暂无用户数据'
 })
 
-// 调整积分相关
+// 调整积分相关状态
 const adjustCreditsVisible = ref(false)
 const adjusting = ref(false)
 const currentUser = ref<User | null>(null)
@@ -389,7 +389,7 @@ const adjustCreditsForm = ref({
   remark: ''
 })
 
-// 新增用户相关
+// 新增用户相关状态
 const addUserVisible = ref(false)
 const addingUser = ref(false)
 const addUserFormRef = ref<FormInstance>()
@@ -400,7 +400,7 @@ const addUserForm = ref({
   credits: 10
 })
 
-// 表单验证规则
+// 新增用户表单验证规则
 const addUserRules: FormRules = {
   username: [
     { required: true, message: '请输入用户名', trigger: 'blur' },
@@ -418,7 +418,8 @@ const addUserRules: FormRules = {
   ]
 }
 
-// 格式化日期
+// 格式化日期时间为中文可读格式
+const formatDate = (dateStr: string) => {
 const formatDate = (dateStr: string) => {
   if (!dateStr) return '-'
   const date = new Date(dateStr)
@@ -432,7 +433,8 @@ const formatDate = (dateStr: string) => {
   })
 }
 
-// 获取用户列表
+// 获取用户列表（支持分页、搜索、排序）
+const fetchUserList = async () => {
 const fetchUserList = async () => {
   loading.value = true
   try {
@@ -467,7 +469,8 @@ const fetchUserList = async () => {
   }
 }
 
-// VIP 相关函数
+// VIP 等级相关：名称映射、样式类、过期判断
+const getVipName = (level: string) => {
 const getVipName = (level: string) => {
   const names: Record<string, string> = {
     basic: '基础会员',
@@ -493,20 +496,23 @@ const isVipExpired = (expiredAt: string) => {
   return new Date(expiredAt) < new Date()
 }
 
-// 搜索
+// 搜索：重置到第一页后重新请求
+const handleSearch = () => {
 const handleSearch = () => {
   currentPage.value = 1
   fetchUserList()
 }
 
-// 排序变化
+// 表格排序变化时重新获取数据
+const handleSortChange = ({ prop, order }: any) => {
 const handleSortChange = ({ prop, order }: any) => {
   sortField.value = prop
   sortOrder.value = order === 'ascending' ? 'asc' : order === 'descending' ? 'desc' : ''
   fetchUserList()
 }
 
-// 分页变化
+// 分页大小/页码变化时重新获取数据
+const handleSizeChange = (size: number) => {
 const handleSizeChange = (size: number) => {
   pageSize.value = size
   fetchUserList()
@@ -517,7 +523,8 @@ const handleCurrentChange = (page: number) => {
   fetchUserList()
 }
 
-// 切换用户状态（封禁/解封）
+// 切换用户状态：封禁/解封，带二次确认
+const handleToggleStatus = async (user: User) => {
 const handleToggleStatus = async (user: User) => {
   const isBanned = user.status === 'banned'
   const action = isBanned ? '解封' : '封禁'
@@ -546,7 +553,8 @@ const handleToggleStatus = async (user: User) => {
   }
 }
 
-// 调整积分
+// 调整积分：打开对话框，提交调整请求
+const showAdjustCreditsDialog = (user: User) => {
 const showAdjustCreditsDialog = (user: User) => {
   currentUser.value = user
   adjustCreditsForm.value = { amount: 0, remark: '' }
@@ -582,7 +590,8 @@ const submitAdjustCredits = async () => {
   }
 }
 
-// 删除用户
+// 删除用户：带二次确认，删除后处理翻页
+const handleDeleteUser = async (user: User) => {
 const handleDeleteUser = async (user: User) => {
   try {
     await ElMessageBox.confirm(
@@ -615,7 +624,8 @@ const handleDeleteUser = async (user: User) => {
   }
 }
 
-// 移除用户VIP
+// 移除用户VIP：将用户降级为普通用户
+const handleRemoveVip = async (user: User) => {
 const handleRemoveVip = async (user: User) => {
   try {
     await ElMessageBox.confirm(
@@ -644,7 +654,8 @@ const handleRemoveVip = async (user: User) => {
   }
 }
 
-// 新增用户
+// 新增用户：打开对话框，提交表单创建用户
+const showAddUserDialog = () => {
 const showAddUserDialog = () => {
   addUserForm.value = {
     username: '',

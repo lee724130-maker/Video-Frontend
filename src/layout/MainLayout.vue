@@ -1,6 +1,6 @@
 <template>
   <el-container class="layout-container">
-    <!-- 侧边栏 -->
+    <!-- 侧边栏：折叠后宽度64px，展开220px -->
     <el-aside :width="isCollapse ? '64px' : '220px'" class="layout-aside">
       <div class="logo">
         <!-- <img src="@/assets/logo.svg" alt="Logo" class="logo-img" /> -->
@@ -21,9 +21,9 @@
       </el-menu>
     </el-aside>
 
-    <!-- 右侧内容区 -->
+      <!-- 右侧内容区：包含顶部导航栏和主内容 -->
     <el-container class="layout-main">
-      <!-- 顶部导航 -->
+      <!-- 顶部导航：折叠按钮、面包屑、用户信息 -->
       <el-header class="layout-header">
         <div class="header-left">
           <el-icon :size="20" @click="toggleCollapse" class="collapse-btn">
@@ -54,7 +54,7 @@
         </div>
       </el-header>
 
-      <!-- 主内容区 -->
+      <!-- 主内容区：路由视图带淡入淡出过渡动画 -->
       <el-main class="layout-content">
         <router-view v-slot="{ Component }">
           <transition name="fade" mode="out-in">
@@ -75,11 +75,16 @@ const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
 
+// 侧边栏折叠状态
 const isCollapse = ref(false)
+// 当前激活菜单项，根据路由路径自动高亮
 const activeMenu = computed(() => route.path)
+// 当前路由标题，用于面包屑导航
 const currentRouteTitle = computed(() => route.meta.title as string || '')
+// 当前登录用户信息
 const userInfo = computed(() => userStore.userInfo)
 
+// 侧边栏菜单配置数组
 const menuItems = [
   { path: '/dashboard', title: '仪表盘', icon: 'Odometer' },
   { path: '/users', title: '用户管理', icon: 'User' },
@@ -90,10 +95,12 @@ const menuItems = [
   { path: '/settings', title: '系统设置', icon: 'Setting' },
 ]
 
+// 切换侧边栏折叠/展开
 const toggleCollapse = () => {
   isCollapse.value = !isCollapse.value
 }
 
+// 处理下拉菜单命令（个人资料/退出登录）
 const handleCommand = (command: string) => {
   if (command === 'logout') {
     userStore.logout()

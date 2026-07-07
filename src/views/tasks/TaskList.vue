@@ -1,6 +1,6 @@
 <template>
   <div class="task-list">
-    <!-- 统计卡片 -->
+    <!-- 统计卡片：总任务数、已完成、处理中、失败 -->
     <div class="stats-grid">
       <el-card class="stat-card" shadow="hover">
         <div class="stat-content">
@@ -51,7 +51,7 @@
       </el-card>
     </div>
 
-    <!-- 任务列表卡片 -->
+    <!-- 任务列表卡片：搜索、表格、分页 -->
     <el-card class="task-list-card" shadow="hover">
       <template #header>
         <div class="card-header">
@@ -189,7 +189,7 @@
       </div>
     </el-card>
 
-    <!-- 任务详情对话框 -->
+    <!-- 任务详情对话框：展示任务信息、解析结果、错误信息 -->
     <el-dialog 
       v-model="detailVisible" 
       title="任务详情" 
@@ -267,7 +267,7 @@
       </template>
     </el-dialog>
 
-    <!-- 删除确认对话框 -->
+    <!-- 删除确认对话框：二次确认删除任务 -->
     <el-dialog 
       v-model="deleteConfirmVisible" 
       title="确认删除" 
@@ -318,7 +318,7 @@ interface Task {
   updated_at: string
 }
 
-// 响应式数据
+// 响应式数据：列表、分页、搜索、排序、对话框
 const loading = ref(false)
 const deleting = ref(false)
 const taskList = ref<Task[]>([])
@@ -334,7 +334,7 @@ const deleteConfirmVisible = ref(false)
 const currentTask = ref<Task | null>(null)
 const deleteTaskId = ref<number | null>(null)
 
-// 统计数据
+// 统计数据：根据当前列表计算各状态数量
 const completedCount = computed(() => {
   return taskList.value.filter(t => t.status === 'completed').length
 })
@@ -351,13 +351,14 @@ const emptyText = computed(() => {
   return loading.value ? '加载中...' : '暂无任务数据'
 })
 
-// 格式化日期时间 - 直接显示数据库中的时间，不进行时区转换
+// 格式化日期时间：直接显示数据库原始时间，不做时区转换
 const formatDateTime = (dateStr: string) => {
   if (!dateStr) return '-'
   // 直接返回原始字符串，不做任何转换
   return dateStr.replace('T', ' ').substring(0, 19)
 }
 
+// 格式化视频时长为 H:MM:SS 格式
 const formatDuration = (seconds: number) => {
   if (!seconds) return '未知'
   const hours = Math.floor(seconds / 3600)
@@ -378,7 +379,8 @@ const truncateUrl = (url: string) => {
   return url
 }
 
-// 平台相关
+// 平台相关：名称映射和标签颜色
+const getPlatformName = (platform: string) => {
 const getPlatformName = (platform: string) => {
   const names: Record<string, string> = {
     youtube: 'YouTube',
@@ -402,7 +404,8 @@ const getPlatformType = (platform: string) => {
   return types[platform] || 'info'
 }
 
-// 状态相关
+// 状态相关：中文名和标签颜色
+const getStatusText = (status: string) => {
 const getStatusText = (status: string) => {
   const texts: Record<string, string> = {
     pending: '等待中',
@@ -425,7 +428,8 @@ const getStatusType = (status: string) => {
   return types[status] || 'info'
 }
 
-// 解析结果相关
+// 解析结果相关：提取摘要、关键要点、对话记录
+const getResultSummary = (resultData: string | any) => {
 const getResultSummary = (resultData: string | any) => {
   try {
     const data = typeof resultData === 'string' ? JSON.parse(resultData) : resultData
@@ -453,7 +457,8 @@ const getResultDialogues = (resultData: string | any) => {
   }
 }
 
-// API 调用
+// 获取任务列表（支持分页、搜索、排序）
+const fetchTaskList = async () => {
 const fetchTaskList = async () => {
   loading.value = true
   try {
@@ -488,7 +493,8 @@ const fetchTaskList = async () => {
   }
 }
 
-// 删除单个任务
+// 删除单个任务（调用删除 API）
+const deleteTask = async (id: number) => {
 const deleteTask = async (id: number) => {
   try {
     const res = await request.delete(`/admin/tasks/${id}`)
@@ -507,7 +513,8 @@ const deleteTask = async (id: number) => {
   }
 }
 
-// 清空所有任务
+// 清空所有任务（带二次确认）
+const clearAllTasks = async () => {
 const clearAllTasks = async () => {
   try {
     await ElMessageBox.confirm(
@@ -531,20 +538,23 @@ const clearAllTasks = async () => {
   }
 }
 
-// 搜索
+// 搜索：重置到第一页后重新请求
+const handleSearch = () => {
 const handleSearch = () => {
   currentPage.value = 1
   fetchTaskList()
 }
 
-// 排序变化
+// 表格排序变化时重新获取数据
+const handleSortChange = ({ prop, order }: any) => {
 const handleSortChange = ({ prop, order }: any) => {
   sortField.value = prop
   sortOrder.value = order === 'ascending' ? 'asc' : order === 'descending' ? 'desc' : ''
   fetchTaskList()
 }
 
-// 分页变化
+// 分页大小/页码变化时重新获取数据
+const handleSizeChange = (size: number) => {
 const handleSizeChange = (size: number) => {
   pageSize.value = size
   fetchTaskList()
@@ -555,18 +565,21 @@ const handleCurrentChange = (page: number) => {
   fetchTaskList()
 }
 
-// 查看任务详情
+// 查看任务详情：打开详情对话框
+const viewTaskDetail = (task: Task) => {
 const viewTaskDetail = (task: Task) => {
   currentTask.value = task
   detailVisible.value = true
 }
 
-// 删除任务
+// 删除任务：打开确认对话框
+const handleDeleteTask = (task: Task) => {
 const handleDeleteTask = (task: Task) => {
   deleteTaskId.value = task.id
   deleteConfirmVisible.value = true
 }
 
+// 确认删除任务：调用删除接口
 const confirmDeleteTask = async () => {
   if (!deleteTaskId.value) return
   

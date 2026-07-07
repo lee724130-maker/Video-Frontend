@@ -3,6 +3,7 @@
     <div class="page-header">
       <h2>📊 页面浏览量统计</h2>
       <div class="period-tabs">
+        <!-- 时间周期切换：今天 / 近7天 / 近30天 -->
         <el-radio-group v-model="period" @change="fetchStats">
           <el-radio-button value="today">今天</el-radio-button>
           <el-radio-button value="7days">近7天</el-radio-button>
@@ -57,6 +58,7 @@ import { WarningFilled } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
 import request from '@/api/request'
 
+// 当前选中周期，统计数据和图表实例
 const period = ref('today')
 const stats = ref({ total_views: 0, unique_visitors: 0, trend: [] })
 const chartRef = ref<HTMLDivElement>()
@@ -64,6 +66,7 @@ const topPagesChartRef = ref<HTMLDivElement>()
 let chart: echarts.ECharts | null = null
 let topChart: echarts.ECharts | null = null
 
+// 获取页面访问统计数据
 const fetchStats = async () => {
   try {
     const res = await request.get('/admin/stats/pageviews', { params: { period: period.value } })
@@ -79,6 +82,7 @@ const fetchStats = async () => {
   }
 }
 
+// 渲染访问趋势折线图（访问次数 + 独立访客）
 const renderChart = () => {
   if (!chartRef.value) return
   if (!chart) chart = echarts.init(chartRef.value)
@@ -115,6 +119,7 @@ const renderChart = () => {
   })
 }
 
+// 渲染热门页面排行图
 const renderTopPages = () => {
   if (!topPagesChartRef.value || !stats.value.topPages?.length) return
   if (!topChart) topChart = echarts.init(topPagesChartRef.value)

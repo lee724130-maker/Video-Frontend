@@ -6,6 +6,7 @@
         <p class="subtitle">视频总结工具后台管理系统</p>
       </div>
       
+      <!-- 登录表单：用户名/邮箱 + 密码，支持回车提交 -->
       <el-form
         ref="formRef"
         :model="form"
@@ -61,14 +62,17 @@ import { useUserStore } from '@/stores/user'
 const router = useRouter()
 const userStore = useUserStore()
 
+// 表单引用和加载状态
 const formRef = ref()
 const loading = ref(false)
 
+// 登录表单数据
 const form = reactive({
   username: '',
   password: '',
 })
 
+// 表单验证规则
 const rules = {
   username: [
     { required: true, message: '请输入用户名或邮箱', trigger: 'blur' },
@@ -80,6 +84,7 @@ const rules = {
   ],
 }
 
+// 处理登录：先校验表单，再调用登录接口，成功后跳转到首页
 const handleLogin = async () => {
   if (!formRef.value) return
   
@@ -93,7 +98,6 @@ const handleLogin = async () => {
     
     if (result.success) {
       ElMessage.success('登录成功')
-      // 跳转到首页
       router.push('/')
     } else {
       ElMessage.error(result.message || '登录失败')

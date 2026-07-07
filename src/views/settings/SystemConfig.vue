@@ -2,8 +2,9 @@
   <div class="system-config">
     <el-row :gutter="20">
       <el-col :span="24" class="mb-4">
-        <el-card>
-          <template #header><span>基础设置</span></template>
+          <!-- 基础设置：系统名称、描述、客服邮箱 -->
+          <el-card>
+            <template #header><span>基础设置</span></template>
           <el-form :model="basicConfig" label-width="120px" class="config-form">
             <el-form-item label="系统名称">
               <el-input v-model="basicConfig.site_name" placeholder="Extract" />
@@ -22,8 +23,9 @@
       </el-col>
 
       <el-col :span="24" class="mb-4">
-        <el-card>
-          <template #header><span>积分设置</span></template>
+          <!-- 积分设置：注册赠送、解析消耗 -->
+          <el-card>
+            <template #header><span>积分设置</span></template>
           <el-form :model="creditConfig" label-width="140px">
             <el-form-item label="注册赠送积分">
               <el-input-number v-model="creditConfig.register_credits" :min="0" :max="1000" />
@@ -41,8 +43,9 @@
       </el-col>
 
       <el-col :span="24" class="mb-4">
-        <el-card>
-          <template #header><span>安全设置</span></template>
+          <!-- 安全设置：登录尝试次数、锁定时间 -->
+          <el-card>
+            <template #header><span>安全设置</span></template>
           <el-form :model="securityConfig" label-width="140px">
             <el-form-item label="登录尝试次数">
               <el-input-number v-model="securityConfig.max_login_attempts" :min="3" :max="20" />
@@ -59,8 +62,9 @@
       </el-col>
 
       <el-col :span="24" class="mb-4">
-        <el-card>
-          <template #header><span>系统信息</span></template>
+          <!-- 系统信息：展示运行环境信息（只读） -->
+          <el-card>
+            <template #header><span>系统信息</span></template>
           <el-descriptions :column="2" border>
             <el-descriptions-item label="Node.js 版本">{{ systemInfo.nodeVersion }}</el-descriptions-item>
             <el-descriptions-item label="运行环境">{{ systemInfo.environment }}</el-descriptions-item>
@@ -78,30 +82,36 @@ import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import request from '@/api/request'
 
+// 保存中状态
 const saving = ref(false)
 
+// 基础设置表单数据
 const basicConfig = ref<any>({
   site_name: 'Extract',
   site_description: 'AI 视频智能解析工具',
   support_email: ''
 })
 
+// 积分设置表单数据
 const creditConfig = ref<any>({
   register_credits: 10,
   parse_cost: 1
 })
 
+// 安全设置表单数据
 const securityConfig = ref<any>({
   max_login_attempts: 5,
   lockout_minutes: 30
 })
 
+// 系统信息（只读）
 const systemInfo = ref({
   nodeVersion: '',
   environment: '',
   apiUrl: ''
 })
 
+// 加载系统设置数据
 const loadSettings = async () => {
   try {
     const res = await request.get('/admin/settings')
@@ -120,6 +130,7 @@ const loadSettings = async () => {
   }
 }
 
+// 保存设置（基础/积分/安全共用此方法）
 const saveSettings = async (config: any) => {
   saving.value = true
   try {
